@@ -12,8 +12,8 @@ export async function salvarSeForRecorde(nome, tentativas) {
     let historico = []
 
     try {
-        const conteudo = await fs.readFile(caminho, 'utf8')
-        historico = JSON.parse(conteudo)
+        const conteudo = await fetch('https://express-http-server.onrender.com/')
+        historico = await conteudo.json()
     } catch (err) {
         if (err.code !== 'ENOENT') {
             console.log(chalk.red(`Erro ao ler o histórico: ${err.message}`))
@@ -23,7 +23,6 @@ export async function salvarSeForRecorde(nome, tentativas) {
     }
 
     const recordeAtual = historico.find(j => j.nome === nome)
-
 
     if (!recordeAtual || tentativas < recordeAtual.tentativas) {
         const novoRegistro = {
@@ -35,7 +34,15 @@ export async function salvarSeForRecorde(nome, tentativas) {
         const novoHistorico = historico.filter(j => j.nome !== nome)
         novoHistorico.push(novoRegistro)
 
-        await fs.writeFile(caminho, JSON.stringify(novoHistorico, null, 2))
+        // await fs.writeFile(caminho, JSON.stringify(novoHistorico, null, 2))
+        await fetch(
+            'https://express-http-server.onrender.com/',
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ player: nome, score: tentativas })
+            }
+        )
         console.log(chalk.bold.greenBright("✨ Novo recorde registrado!"))
     } else {
         console.log(chalk.italic.yellowBright("Você acertou, mas não bateu seu recorde."))
